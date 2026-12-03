@@ -37,6 +37,25 @@ Get-FileHash .\DeskMate-Setup.exe -Algorithm SHA256
 WorkBuddy 市场内的免费技能 **`deskmate-todo`（DeskMate 待办助手）** 可在对话里把会议记录、
 任务清单、带时间段的表格直接写进已安装的小黄条。装技能再用本仓库的程序即可联动。
 
+## 技能包（手动安装）
+
+不想走技能市场、或市场里暂时没搜到时，可以手动装。技能包就是本仓库根目录的
+`deskmate-todo.zip`（也随每个 Release 作为附件上传）：
+
+- Gitee：<https://gitee.com/LZTZT/deskmate-release/raw/master/deskmate-todo.zip>
+- GitHub：<https://raw.githubusercontent.com/Aelisa/deskmate-release/main/deskmate-todo.zip>
+
+安装步骤：
+
+1. 下载 `deskmate-todo.zip` 并解压，得到一个 `deskmate-todo` 文件夹；
+2. 把整个文件夹放进技能目录：
+   - Windows：`%USERPROFILE%\.workbuddy\skills\`（即最终路径为
+     `%USERPROFILE%\.workbuddy\skills\deskmate-todo\SKILL.md`）
+3. 重启客户端，在对话里说「把这段会议记录记到小黄条」即可。
+
+技能包内含 `SKILL.md`、`references/`、`scripts/`，**不包含程序源码**；
+它通过命令行调用你本机已安装的小黄条，数据写入 `%APPDATA%\DeskMate`。
+
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。Copyright (c) 2026 帝一

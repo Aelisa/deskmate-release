@@ -32,29 +32,29 @@ Get-FileHash .\DeskMate-Setup.exe -Algorithm SHA256
 - 命令行支持 `--import <json>` 导入待办/便签/日程、`--export <path>` 只读导出快照、
   `--version` 查看版本。
 
-## 技能联动
+## 技能（可选）
 
-WorkBuddy 市场内的免费技能 **`deskmate-todo`（DeskMate 待办助手）** 可在对话里把会议记录、
-任务清单、带时间段的表格直接写进已安装的小黄条。装技能再用本仓库的程序即可联动。
+装好程序后，AI 可以把会议记录、任务清单、带时间段的表格直接写进小黄条。技能**不含程序源码**，
+只调用本机已安装的程序，数据写入 `%APPDATA%\DeskMate`。
 
-## 技能包（手动安装）
+### Claude Code
 
-不想走技能市场、或市场里暂时没搜到时，可以手动装。技能包就是本仓库根目录的
-`deskmate-todo.zip`（也随每个 Release 作为附件上传）：
+本仓库根目录同时是 Claude Code 插件市场，两种装法任选：
 
-- Gitee：<https://gitee.com/LZTZT/deskmate-release/raw/master/deskmate-todo.zip>
-- GitHub：<https://raw.githubusercontent.com/Aelisa/deskmate-release/main/deskmate-todo.zip>
+```text
+# 1) UI 安装（推荐）
+/plugin marketplace add Aelisa/deskmate-release                              # GitHub
+/plugin marketplace add https://gitee.com/LZTZT/deskmate-release.git        # Gitee
+/plugin install deskmate-todo@deskmate
 
-安装步骤：
+# 2) 手动安装
+下载根目录的 deskmate-todo-claude.zip，解压后把 deskmate-todo 文件夹放进 ~/.claude/skills/
+```
 
-1. 下载 `deskmate-todo.zip` 并解压，得到一个 `deskmate-todo` 文件夹；
-2. 把整个文件夹放进技能目录：
-   - Windows：`%USERPROFILE%\.workbuddy\skills\`（即最终路径为
-     `%USERPROFILE%\.workbuddy\skills\deskmate-todo\SKILL.md`）
-3. 重启客户端，在对话里说「把这段会议记录记到小黄条」即可。
+### WorkBuddy
 
-技能包内含 `SKILL.md`、`references/`、`scripts/`，**不包含程序源码**；
-它通过命令行调用你本机已安装的小黄条，数据写入 `%APPDATA%\DeskMate`。
+在 WorkBuddy 市场安装免费技能 `deskmate-todo`（DeskMate 待办助手）即可；市场里暂时没搜到时，
+下载 `deskmate-todo.zip` 解压到 `%USERPROFILE%\.workbuddy\skills\`，重启客户端。
 
 ## 许可
 

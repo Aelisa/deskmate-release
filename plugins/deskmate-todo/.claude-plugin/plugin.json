@@ -1,0 +1,17 @@
+{
+  "name": "deskmate-todo",
+  "version": "1.2.7",
+  "description": "Turn notes, task lists and tables into todos, notes and events in the DeskMate desktop widget; check the app version and bootstrap or upgrade from a checksum-verified installer only when missing or unable to self-update, then import and verify.",
+  "author": {
+    "name": "帝一"
+  },
+  "repository": "https://github.com/Aelisa/deskmate-release",
+  "license": "MIT",
+  "keywords": [
+    "deskmate",
+    "todo",
+    "notes",
+    "calendar",
+    "windows"
+  ]
+}

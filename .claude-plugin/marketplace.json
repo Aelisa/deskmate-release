@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deskmate",
+  "description": "把会议记录、任务清单或表格中的待办/便签/日程写进 DeskMate 桌面小黄条；检测程序版本，仅在缺失或落后且无法自更新时按校验后的官方安装包引导安装，再完成导入与结果校验。",
+  "owner": {
+    "name": "帝一",
+    "url": "https://github.com/Aelisa/deskmate-release"
+  },
+  "plugins": [
+    {
+      "name": "deskmate-todo",
+      "source": "./plugins/deskmate-todo",
+      "description": "把会议记录、任务清单或表格中的待办/便签/日程写进 DeskMate 桌面小黄条；检测程序版本，仅在缺失或落后且无法自更新时按校验后的官方安装包引导安装，再完成导入与结果校验。",
+      "version": "1.2.7"
+    }
+  ]
+}

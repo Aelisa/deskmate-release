@@ -3,26 +3,26 @@
   "assets": [
     {
       "kind": "installer",
-      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/1.1.74/DeskMate-Setup.exe",
+      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/1.1.85/DeskMate-Setup.exe",
       "name": "DeskMate-Setup.exe",
-      "sha256": "9eae3764d835839f6bad2ccb6d0fbe93646b03f665503ea5c3bb3b6f2f476c13",
-      "size": 34499126,
-      "url": "https://github.com/Aelisa/deskmate-release/releases/download/1.1.74/DeskMate-Setup.exe"
+      "sha256": "f83cbf6558ab2437a3e38c1dd560043156ff0052bfee43b7f7c9bf25c0c15eb1",
+      "size": 34928259,
+      "url": "https://github.com/Aelisa/deskmate-release/releases/download/1.1.85/DeskMate-Setup.exe"
     },
     {
       "kind": "portable",
-      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/1.1.74/DeskMate-Portable.exe",
+      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/1.1.85/DeskMate-Portable.exe",
       "name": "DeskMate-Portable.exe",
-      "sha256": "85c5d1636bee8ae77526dce2c6bbd477a36e7df18ce9db4550d9ae2662c1926d",
-      "size": 48025126,
-      "url": "https://github.com/Aelisa/deskmate-release/releases/download/1.1.74/DeskMate-Portable.exe"
+      "sha256": "4cc79d2f8a02a6a0fda38d279fcdd53055d7b89d41b5197891f2ea9a4f1213b2",
+      "size": 48453871,
+      "url": "https://github.com/Aelisa/deskmate-release/releases/download/1.1.85/DeskMate-Portable.exe"
     }
   ],
   "channel": "stable",
   "min_app_version": "1.1.21",
-  "min_skill_version": "1.2.7",
-  "notes_url": "https://github.com/Aelisa/deskmate-release/releases/tag/1.1.74",
-  "released_at": "2026-12-18T16:00:07+08:00",
+  "min_skill_version": "1.2.8",
+  "notes_url": "https://github.com/Aelisa/deskmate-release/releases/tag/1.1.85",
+  "released_at": "2026-12-23T17:18:18+08:00",
   "rollout": {
     "exclude_below": "",
     "percent": 100
@@ -33,5 +33,5 @@
     "key_id": "",
     "sig": ""
   },
-  "version": "1.1.74"
+  "version": "1.1.85"
 }

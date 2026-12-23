@@ -2,7 +2,7 @@
 name: deskmate-todo
 description: This skill should be used when a user wants to turn meeting notes, task lists, checkbox markdown, task tables or ad-hoc reminders into todos, notes or calendar events inside the DeskMate Windows desktop widget. It locates the app, checks its version against the official manifest, and bootstraps or upgrades it only when missing, outdated or not self-update-capable, after verifying a checksum. It generates the standard import JSON, invokes the CLI and verifies the result through last-import.json.
 allowed-tools: Bash
-version: 1.2.7
+version: 1.2.8
 min_app_version: 1.1.21
 agent_created: true
 ---
@@ -14,7 +14,7 @@ agent_created: true
 > 不依赖第三方同步器或软链。版本以本文件 frontmatter 的 `version` 与下方「版本记录」为准，
 > 不读取任何外部市场元数据。
 
-把对话中的待办、便签、日程写进 DeskMate（桌面小黄条），不用打开界面。
+把对话中的待办、便签、日程写进 DeskMate，不用打开界面。
 程序缺失时先把它恢复到可用，再导入。**安装只在"本机确实没有可用程序"或"版本落后且程序无法自己更新"时发生**，
 且只接受官方双源清单里校验通过的安装包；程序 ≥1.1.28 时只触发它自带的更新检查，下载与安装仍由程序自己完成。
 
@@ -204,7 +204,7 @@ python "$SKILL_DIR/scripts/ensure_app.py" update --check-only --json   # 只看�
   python "$SKILL_DIR/scripts/ensure_app.py" update --json             # 确认后执行
   ```
   - 程序正在运行时，启动器**只下载不安装**，返回 `action: pending_install`；
-    如实告诉用户"安装包已备好，关掉小黄条后再说一声我就装"，然后**用当前版本继续导入**。
+    如实告诉用户"安装包已备好，关掉 DeskMate 后再说一声我就装"，然后**用当前版本继续导入**。
   - 想当场等程序关闭再装：加 `--wait 120`（最多等 120 秒）。
   - 用户拒绝下载：只给官方发布页链接，不强行安装。
   - **下次技能被调用时**，启动器会先检查 pending 包（版本一致 + 哈希对 + 未超过 7 天），
@@ -311,6 +311,7 @@ python "$SKILL_DIR/scripts/ensure_app.py" ensure --json              # 确认后
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.2.8 | 2026-12-21 | 称呼统一：正文、安装说明与市场文案中旧称「小黄条」全部改为 DeskMate；导入字段与 CLI 契约无变化，兼容当前程序 v1.1.79（`min_app_version` 仍为 1.1.21）；补记本版并重打 `skill/dist/` 产物。 |
 | 1.2.7 | 2026-12-09 | 打包收敛为「一份源 + 一个输出目录」：本文件同时服务 Claude Code 与 WorkBuddy，安装说明改为双宿主二选一，脚本搜路径同时查 `~/.claude/skills` 与 `~/.workbuddy/skills`；`tools/pack_skill.py` 一次产出 `skill/dist/deskmate-todo.zip`（市场）与 `deskmate-todo-claude.zip`（Claude），不再维护两份正文。 |
 | 1.2.6 | 2026-12-09 | 新增「拆解粒度」一节：一条待办只对应一个可交付物或一个决断点，同一交付物的子项进 `detail`；给出该合并/该分开对照表、合并写法、反面实例与提交前自检三问，解决"把一件事拆成七条碎片"的问题。 |
 | 1.2.5 | 2026-12-09 | 从 1.2.4 与 1.2.2 合并为 Claude Code 原生目录技能；补齐 `start` 字段与 `--attach-image` 能力，同时保留 1.2.2 的 `--import` payload 碎片坑、碎片清理、阶段型任务口径三条踩坑；移除市场元数据与软链依赖；版本记录落入正文，避免同步器忽略 frontmatter 字段造成版本漂移；脚本调用改为先解析技能目录绝对路径，规避 Claude Code 工作目录不固定导致的找不到脚本。 |

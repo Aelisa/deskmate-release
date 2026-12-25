@@ -1,8 +1,8 @@
 ---
 name: deskmate-todo
-description: This skill should be used when a user wants to turn meeting notes, task lists, checkbox markdown, task tables or ad-hoc reminders into todos, notes or calendar events inside the DeskMate Windows desktop widget, or to query the user's local email and stock watchlist through DeskMate's local --mail-api / --stock-api CLIs (mail: read, search, save one attachment, mark read/unread, star, convert to todo/event; stock: quotes, indexes, kline, minute, alerts; read-only). It locates the app, checks/upgrades it only when missing or outdated, generates standard import JSON, invokes the CLI and verifies results through report files.
+description: "This skill should be used when a user wants to turn meeting notes, task lists, checkbox markdown, task tables or ad-hoc reminders into todos, notes or calendar events inside the DeskMate Windows desktop widget, or to query the user's local email and stock watchlist through DeskMate's local --mail-api / --stock-api CLIs (mail: read, search, save one attachment, mark read/unread, star, convert to todo/event; stock: quotes, indexes, kline, minute, alerts; read-only). It locates the app, checks/upgrades it only when missing or outdated, generates standard import JSON, invokes the CLI and verifies results through report files."
 allowed-tools: Bash
-version: 1.3.0
+version: 1.3.1
 min_app_version: 1.1.93
 agent_created: true
 ---
@@ -367,6 +367,7 @@ python "$SKILL_DIR/scripts/ensure_app.py" ensure --json              # 确认后
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.3.1 | 2026-12-25 | 修复 WorkBuddy 市场解析报错：`description` 含 `mail: ...` / `stock: ...` 冒号片段，改为 YAML 双引号字符串；打包产物统一输出带引号的描述与市场字段，`check_skill_upload` 增加未加引号冒号/未闭合引号闸门。能力与字段无变化。 |
 | 1.3.0 | 2026-12-24 | 扩展邮件与行情能力：新增「邮件能力（--mail-api 全白名单，含只读、单附件导出、已读/星标/转待办日程，禁止发送/删除/移动）」与「行情能力（--stock-api 只读：状态/报价/指数/K线/分时/预警阈值，禁止交易与写入）」两节及 `references/mail-api.md` / `references/stock-api.md`；`min_app_version` 升至 1.1.93（对应 `--stock-api` 首版），`description` 与 `market.json` 同步覆盖邮件/行情触发场景；待办导入字段与既有契约不变。 |
 | 1.2.8 | 2026-12-21 | 称呼统一：正文、安装说明与市场文案中旧称「小黄条」全部改为 DeskMate；导入字段与 CLI 契约无变化，兼容当前程序 v1.1.79（`min_app_version` 仍为 1.1.21）；补记本版并重打 `skill/dist/` 产物。 |
 | 1.2.7 | 2026-12-09 | 打包收敛为「一份源 + 一个输出目录」：本文件同时服务 Claude Code 与 WorkBuddy，安装说明改为双宿主二选一，脚本搜路径同时查 `~/.claude/skills` 与 `~/.workbuddy/skills`；`tools/pack_skill.py` 一次产出 `skill/dist/deskmate-todo.zip`（市场）与 `deskmate-todo-claude.zip`（Claude），不再维护两份正文。 |

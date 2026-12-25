@@ -1,6 +1,6 @@
 {
   "name": "deskmate-todo",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Turn notes, task lists and tables into todos, notes and events in DeskMate; also query local mail for low-risk actions (mark read, star, convert to todo/event) and read the stock watchlist quotes, indexes, K-lines and minute data through DeskMate's local APIs; check the app version and bootstrap or upgrade from a checksum-verified installer only when missing or outdated.",
   "author": {
     "name": "帝一"

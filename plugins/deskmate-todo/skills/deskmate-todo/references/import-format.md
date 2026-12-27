@@ -18,7 +18,9 @@
   ],
   "events": [
     {"title": "评审会", "date": "2026-11-10", "start": "09:30", "end": "10:30",
-     "ref": "calendar:20261110-01"}
+     "ref": "calendar:20261110-01"},
+    {"title": "上海出差", "date": "2026-11-12", "end_date": "2026-11-14",
+     "note": "含往返", "ref": "calendar:TRIP-01"}
   ]
 }
 ```
@@ -42,13 +44,14 @@
 | `items[].ref` | 否 | 外部稳定标识 `<ns>:<key>`（≤120 字符）；同一 ref 已存在即跳过，与 `--keep-duplicates` 无关 |
 | `events[]` | 否 | 日程数组，**不归属清单** |
 | `events[].title` | **是** | 日程标题 |
-| `events[].date` | **是** | `YYYY-MM-DD`；缺日期的日程会被丢弃 |
-| `events[].start` / `end` | 否 | `HH:MM`；只给 `start` 表示「从几点开始」，都不给是全天 |
+| `events[].date` | **是** | 起始日 `YYYY-MM-DD`（缺日期的日程会被丢弃）；跨天日程时为第一天 |
+| `events[].end_date` | 否 | 跨天日程**结束日** `YYYY-MM-DD`（含当天）；留空或 ≤ `date` 按单日处理。程序 ≥1.10.5 支持；更老版本忽略此字段、按单日导入 |
+| `events[].start` / `end` | 否 | `HH:MM`；只给 `start` 表示「从几点开始」，都不给是全天；跨天日程通常不写时刻（全天） |
 | `events[].note` | 否 | 备注 |
 | `events[].color` | 否 | `#RRGGBB`，默认主题色 |
 | `events[].ref` | 否 | 日程稳定标识，格式同上；按 ref 幂等，无 ref 时按「同日 + 同标题」去重 |
 
-## 常用参数
+## 常用参数（导入）
 
 | 参数 | 作用 |
 |---|---|
@@ -60,41 +63,17 @@
 | `--no-prose` | 不收散文行 |
 | `--keep-duplicates` | 关闭去重 |
 | `--text "<内容>"` | 直接导入一两句话 |
-| `--export <文件>` | 只读导出全量快照，写入前判重用 |
-| `--update-ref <ref> --set '<json>'` | 按 ref 更新待办字段（白名单） |
-| `--set-file <文件>` | 从文件读更新补丁，适合多行 detail |
-| `--delete-ref <ref>` | 按 ref 删除待办及其附件 |
 
 `--kind event` 时 `--list` 会被忽略（日程是全局的），报告里 `list` 为「（日程，无清单）」。
+**读快照（`--export`）、按 ref 改/删待办（`--update-ref` / `--delete-ref`）、插图（`--attach-image`）、其他命令、退出码与回执格式** → 见 `cli-actions.md`。
 
 ## 结果校验
 
-| 退出码 | 含义 |
-|---|---|
-| `0` | 成功 |
-| `2` | 读不到文件 |
-| `3` | 解析失败 |
-| `4` | 导入失败 |
-| `5` | 导出写文件失败 |
-| `6` | 更新检查失败 |
-| `7` | ref 格式非法或缺必填参数 |
-| `8` | 按 ref 没找到待办 |
-| `9` | 更新字段不在白名单或类型不对 |
-
-报告文件：`%APPDATA%\DeskMate\last-import.json`。
+报告文件：`%APPDATA%\DeskMate\last-import.json`（`--report` 可改路径）。
 `added: 0, skipped: N` 表示内容已存在、去重生效，属于正常结果，不是失败。
+完整退出码表与回执格式见 `cli-actions.md`。
 
-按 ref 更新/删除的回执（程序 ≥ 1.1.25）：
-
-```json
-{"ok": true, "action": "update", "ref": "projectA:ARCHIVE-001", "updated": ["detail", "due_date"], "list": "项目交办", "format": "ref-action-v1"}
-{"ok": true, "action": "delete", "ref": "projectA:ARCHIVE-002", "deleted": true, "list": "项目交办", "format": "ref-action-v1"}
-```
-
-`--set` 字段白名单：`content / detail / tag / start / due / remind_at / done / pinned`；
-`done`、`pinned` 收 `true|false` 或 `1|0`。白名单外的字段一律拒绝（退出码 9）。
-
-## 高频踩坑
+## 高频踩坑（导入）
 
 - 🔴 **`--import` 的 payload 必须是完整结构，不能传单条字段补丁**（2026-12-01 踩过）：
   `--import` 只认 `{"format":"deskmate-import-v1","target":"<清单>","items":[{...}]}`。若误传 `{"content":"...","due":"..."}` 这种**只给一条**的补丁结构，程序会按纯文本逐行解析，把 JSON 的每一行都导入成独立待办，产生一堆 `{`、`"due": "2027-01-15",`、`}` 这样的碎片。
@@ -102,21 +81,11 @@
 - **碎片清不掉时的处理**：碎片没有 `source_ref`，而 `--delete-ref` 只认 `<ns>:<key>`；`source_ref` 又不在 `--set` 白名单里，所以 CLI 无法清理。只能先备份 `data.db`（`%APPDATA%\DeskMate\data.db`），再用 `sqlite3` 单事务按 id 删除；删除前必须逐条校验特征（无 ref + 无 due_date + 无 detail + content 是 JSON 片段），任一不符即中止。
 - **日期不臆测**：没有明确日期就留空字符串；相对时间（「下周三」）先换算成 `YYYY-MM-DD`，算不准就问。
 - **content 与 detail 分离**：`content` 只写「要做什么」，背景、判断依据、下一步一律进 `detail`，否则卡片变得又长又难勾。
-- **阶段型任务宜粗不宜细**：长周期项目按「阶段」建条目（如 S1/S2/S3），不要每张任务卡一条——否则界面被十几条同质条目占满，反而看不出全局。阶段名写清串行顺序，detail 里放该阶段的全部子任务与完成判据。
 - **日程必须有日期**：`events[].date` 为空会整条被丢弃。
 - **有具体时刻用 events**：塞进 `items` 只会变成带日期的待办，日历上看不到时间段。
-- **计划区间用 items 带 start+due**：无具体时刻、只有开始与结束日期的任务放进 `events` 会变成整日日程占满日历；用 `items` 的 `start`/`due` 才是待办列表里的计划区间。
+- **计划区间 vs 跨天日程**：待办计划区间用 `items` 的 `start` + `due`（列表里显示区间）；跨天日程（出差/请假等日历事件）用 `events` 的 `date` + `end_date`（含结束日）。两者别混用。
 - **表格转日程需带时间段**：只有日期的表格行会被当作待办表忽略，避免把任务表整批变成全天日程。
 - **去重按压平正文比对**：同一条内容换行差异不会导致重复导入。
 - **报告文件优先于 stdout**：程序无控制台，退出码与 `last-import.json` 才是可靠依据。
-- **合并只补不覆盖**：用 `--update-ref` 往 detail 追加新信息，保留原正文与 ref；确认彻底重复才 `--delete-ref`。
-- **别跨清单判重**：程序按 `list_id` 去重，跨清单同标题是两条独立任务。
 
-## 发布前自查
-
-- 包内不含密钥、令牌、Cookie、内网地址、真实用户名或本机绝对路径。
-- 包内不含可执行二进制，不触发下载执行，不写入授权工作目录之外的位置。
-- 外链只以链接文本出现，不附带自动下载或静默安装逻辑。
-- frontmatter 字段齐全，触发描述写清使用场景与反例；包内不留任何待替换的占位标记。
-- 压缩包体积与目录层级符合目标平台当次要求。
-- **Claude Code 特有**：`SKILL.md` 必须是包名下第一层文件；`version` 字段 Claude Code 会静默忽略，因此每次升版必须同步更新 `SKILL.md` 正文的「版本记录」表，不能只改 frontmatter。
+> 写入前判重 / 合并 / 拆解粒度 / 端到端剧本见 `playbooks.md`。

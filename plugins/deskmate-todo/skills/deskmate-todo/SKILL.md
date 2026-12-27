@@ -21,7 +21,7 @@ agent_created: true
 | 邮件（本地 API） | `--mail-api`：`status` / `list` / `get` / `save_attachment` / `mark_read` / `mark_unread` / `star` / `unstar` / `to_todo` / `to_event` | `<exe> --mail-api <请求.json>` | `references/mail-api.md` |
 | 行情（只读本地 API） | `--stock-api`：`status` / `quotes` / `indexes` / `kline` / `minute` / `alerts` | `<exe> --stock-api <请求.json>` | `references/stock-api.md` |
 | 程序维护 | `--version` / `--update-status` / `--check-update` / `--refresh-holidays`；`ensure_app.py` 定位、恢复安装、分层升级 | 见下「第 1 步」 | `references/app-setup.md` |
-| **不可操控**（没有 API） | 界面类：切页签/主题/截图/桌面整理/系统监控/悬浮条/任务栏嵌入/改设置；邮件发送·回复·转发·删除·移动；行情交易·改自选·改预警 | — | 不要尝试，入口会拒绝（退出码 `10`） |
+| **不可操控**（没有 API） | 界面类：切页签/主题/截图/改设置/系统监控开关；邮件发送·回复·转发·删除·移动；行情交易·改自选·改预警 | — | 不要尝试，入口会拒绝（退出码 `10`） |
 
 ## 定点任务路由（用户说… → 只读需要的参考）
 

@@ -3,26 +3,26 @@
   "assets": [
     {
       "kind": "installer",
-      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/2.0.0/DeskMate-Setup.exe",
+      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/2.0.1/DeskMate-Setup.exe",
       "name": "DeskMate-Setup.exe",
-      "sha256": "99b6ab3e32874038d938a3d2ace983f9867e6a95883740ed36960910d294dd14",
-      "size": 35397521,
-      "url": "https://github.com/Aelisa/deskmate-release/releases/download/2.0.0/DeskMate-Setup.exe"
+      "sha256": "b85bcf4ab07e6a0ada45c5946fd2f5adb9c167c484fbfbb63cd7c80cf867eb26",
+      "size": 35401317,
+      "url": "https://github.com/Aelisa/deskmate-release/releases/download/2.0.1/DeskMate-Setup.exe"
     },
     {
       "kind": "portable",
-      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/2.0.0/DeskMate-Portable.exe",
+      "mirror_url": "https://gitee.com/LZTZT/deskmate-release/releases/download/2.0.1/DeskMate-Portable.exe",
       "name": "DeskMate-Portable.exe",
-      "sha256": "cd79d3043d058431b3caf9c20994583ebf058ac233976f1f601be293caf1841d",
-      "size": 48929958,
-      "url": "https://github.com/Aelisa/deskmate-release/releases/download/2.0.0/DeskMate-Portable.exe"
+      "sha256": "2ef11615454fd19ec8fcdbff45029ac1712174b094273a82de7611cca43ace8b",
+      "size": 48928845,
+      "url": "https://github.com/Aelisa/deskmate-release/releases/download/2.0.1/DeskMate-Portable.exe"
     }
   ],
   "channel": "stable",
   "min_app_version": "1.1.21",
   "min_skill_version": "1.4.0",
-  "notes_url": "https://github.com/Aelisa/deskmate-release/releases/tag/2.0.0",
-  "released_at": "2026-12-27T17:47:45+08:00",
+  "notes_url": "https://github.com/Aelisa/deskmate-release/releases/tag/2.0.1",
+  "released_at": "2026-12-27T18:19:18+08:00",
   "rollout": {
     "exclude_below": "",
     "percent": 100
@@ -33,5 +33,5 @@
     "key_id": "",
     "sig": ""
   },
-  "version": "2.0.0"
+  "version": "2.0.1"
 }

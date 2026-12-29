@@ -13,7 +13,8 @@
 | 权限 | 每次写入前取得用户确认；数据写入 `%APPDATA%\DeskMate`，与程序目录分离 |
 | 执行位置 | 必须在本机客户端运行（免费技能）；云端执行无法调用本机程序与 CLI，此类部署不要设为付费资产 |
 | 网络 | 仅"发现程序缺失、或版本落后需要技能兜底"时联网；其余全程离线 |
-| 版本门槛 | `min_app_version: 1.1.93`（`--mail-api` / `--stock-api` 需要程序 ≥1.1.93；更老版本只能做待办导入与升级检查） |
+| 版本门槛 | `min_app_version: 2.0.9`（`--mail-api` / `--stock-api` / `--bookmark-api` 需要程序 ≥2.0.9；更老版本只能做待办导入与升级检查） |
+| 降级写入 | 程序缺失且恢复/安装失败时，待办/便签/日程仍可用 `scripts/offline_import.py` 直接写本机 `data.db`，**不要让任务无产出中止**（见下「安装失败降级路径」） |
 | 自更新分界 | 程序 ≥1.1.28 时只触发 `--check-update`；低于它才由技能下载安装（旧版 updater 下载有 bug） |
 | 本地 API | 邮件走 `<exe> --mail-api <请求.json>`，行情走 `<exe> --stock-api <请求.json>`；都不开窗口，结果写报告文件 |
 
@@ -40,8 +41,8 @@ python "$SKILL_DIR/scripts/ensure_app.py" probe --json
 |---|---|---|
 | `ok` | 主目录有达标 exe | **继续做版本检测**（下方"版本升级分支"） |
 | `portable` | 用户提供的便携版可用 | 用 `usable_exe`，跳到任务本身 |
-| `missing_primary` | 主目录缺 exe，但有备份 | **不要直接拿备份导入**——先按"恢复/安装"处理 |
-| `no_program` | 本机完全无程序 | 按"恢复/安装"处理 |
+| `missing_primary` | 主目录缺 exe，但有备份 | **不要直接拿备份导入**——先按"恢复/安装"处理；装不上时走「安装失败降级路径」 |
+| `no_program` | 本机完全无程序 | 按"恢复/安装"处理；装不上时走「安装失败降级路径」 |
 
 **版本升级分支**（仅 `ok` 时做；每次调用技能都做一次，这是老用户升级入口）：
 
@@ -107,9 +108,30 @@ python "$SKILL_DIR/scripts/ensure_app.py" ensure --json              # 确认后
 
 `1.1.21 ≤ 本机版本 < 1.1.28` 属于技能兜底范围（`update_route: skill`），按上节"版本升级分支"处理——这与低于 `1.1.21` 的"只提示"是两回事，不要混淆。
 
+## 安装失败降级路径（重要：不要中止写入任务）
+
+触发条件（任一命中）：`ensure_app.py ensure` 或 `update` 退出码 `11`（清单）/ `12`（下载校验）/ `13`（安装）/ `14`（复验）；没有网络；用户拒绝下载或同意不装。
+
+此时**待办 / 便签 / 日程任务仍必须完成**，走离线写入降级：
+
+```bash
+# 1) 照常生成标准导入 JSON（deskmate-import-v1；字段见 import-format.md）
+# 2) 直接写本机 data.db（不下载/不安装任何程序，不用再确认安装）：
+python "$SKILL_DIR/scripts/offline_import.py" --import "<已生成的导入.json>" --report "<结果.json>"
+# 3) 看退出码 + 报告文件：0 成功 / 2 读不到文件 / 3 解析失败 / 4 导入失败 / 5 写报告失败
+```
+
+- 回执默认写 `%APPDATA%\DeskMate\last-import.json`，字段与 CLI 一致（`ok` / `added` / `skipped` / `list` / `kind` / `events_added` / `todos_added`），另带 `offline_fallback: true` / `db` / `note`。
+- 支持：标准导入 JSON（`items` + `events`，含 `target` / `kind` / `ref` 幂等 / 去重）与整份备份 JSON（`lists` / `todos` / `notes` / `events`）；**不解析 Markdown / 纯文本，也不支持邮件 / 行情 / 书签**（这些必须程序在位）。
+- 数据完全兼容：建表 DDL 与程序一致（含 `sync_id` / `sync_at`、`source_ref` 唯一索引、默认清单），之后装好/打开 DeskMate 或跨设备同步都能直接读到，**不要重复导入**。
+- 汇报口径：明确告诉用户「DeskMate 程序未安装（安装包下载校验失败/无网络），已把 N 条待办 / M 个日程直接写入本机数据，装好或打开 DeskMate 后即可看到」，并把退出码与 `added` / `skipped` 如实报出。
+- 首次 `probe --json` 的 `verdict` 为 `missing_primary` / `no_program` 时，快照里已带 `offline_fallback.script`；`ensure` 失败结果也带同一字段，直接用它。
+- 底线不变：**离线降级只写数据文件，绝不绕过清单/size/SHA256 校验去安装或运行 exe**。
+
 ## 退出码（ensure_app.py）
 
-`0` 成功 / `10` 探测失败 / `11` 清单失败 / `12` 下载校验失败 / `13` 安装失败 / `14` 复验失败。
+`0` 成功 / `10` 探测失败 / `11` 清单失败 / `12` 下载校验失败 / `13` 安装失败 / `14` 复验失败 / `15` 参数非法。
+非零且程序缺失时按上节走 `offline_import.py` 降级（写入任务不中断）。
 
 ## 边界与免责
 

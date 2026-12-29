@@ -1,7 +1,7 @@
 {
   "name": "deskmate-todo",
-  "version": "1.4.0",
-  "description": "Turn notes, task lists and tables into todos, notes and events in DeskMate; also query local mail for low-risk actions (mark read, star, convert to todo/event) and read the stock watchlist quotes, indexes, K-lines and minute data through DeskMate's local APIs; check the app version and bootstrap or upgrade from a checksum-verified installer only when missing or outdated.",
+  "version": "1.5.0",
+  "description": "Turn notes, task lists and tables into todos, notes and events in DeskMate; also query local mail for low-risk actions (mark read, star, convert to todo/event), read the stock watchlist quotes and K-lines through DeskMate's local APIs, organize Chrome exported bookmarks by rules or an AI plan and export importable HTML; check the app version and bootstrap or upgrade from a checksum-verified installer only when missing or outdated.",
   "author": {
     "name": "帝一"
   },

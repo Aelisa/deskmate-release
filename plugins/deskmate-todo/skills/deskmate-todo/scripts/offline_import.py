@@ -144,6 +144,52 @@ CREATE TABLE IF NOT EXISTS bookmarks (
 
 CREATE INDEX IF NOT EXISTS idx_bookmarks_cat ON bookmarks(category, sort, id);
 
+CREATE TABLE IF NOT EXISTS desk_fences (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind       TEXT    NOT NULL DEFAULT 'fence',
+    title      TEXT    NOT NULL DEFAULT '',
+    color      TEXT    NOT NULL DEFAULT '',
+    x          INTEGER,
+    y          INTEGER,
+    w          INTEGER NOT NULL DEFAULT 0,
+    h          INTEGER NOT NULL DEFAULT 0,
+    collapsed  INTEGER NOT NULL DEFAULT 0,
+    locked     INTEGER NOT NULL DEFAULT 0,
+    filter     TEXT    NOT NULL DEFAULT '{}',
+    sort       INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT    NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS desk_items (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    path       TEXT    NOT NULL UNIQUE,
+    name       TEXT    NOT NULL DEFAULT '',
+    fence_id   INTEGER NOT NULL DEFAULT 0,
+    manual     INTEGER NOT NULL DEFAULT 0,
+    sort       INTEGER NOT NULL DEFAULT 0,
+    seen_at    TEXT    NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_desk_items_fence ON desk_items(fence_id, sort, id);
+
+CREATE TABLE IF NOT EXISTS desk_rules (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL DEFAULT '',
+    conditions TEXT    NOT NULL DEFAULT '[]',
+    target_id  INTEGER NOT NULL DEFAULT 0,
+    sort       INTEGER NOT NULL DEFAULT 0,
+    enabled    INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT    NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS desk_snapshots (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    auto       INTEGER NOT NULL DEFAULT 0,
+    payload    TEXT    NOT NULL DEFAULT '{}',
+    created_at TEXT    NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS stats (
     name       TEXT    PRIMARY KEY,
     value      INTEGER NOT NULL DEFAULT 0,

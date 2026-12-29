@@ -174,6 +174,17 @@ def _version_ok(ver: str | None) -> bool:
 
 
 # ---------------------------------------------------------------- 探测
+def _offline_fallback_hint() -> dict:
+    """程序缺失且恢复/安装失败时的降级出口：直接写本机 data.db，不让写入任务中断。"""
+    return {
+        "script": str(Path(__file__).with_name("offline_import.py")),
+        "supports": ["import"],
+        "note": "恢复/安装失败或无法联网时不要中止写入任务：用 offline_import.py "
+                "--import <标准导入JSON> 直接写本机 data.db（仅待办/便签/日程），"
+                "会写出 last-import.json 回执；随后如实说明程序未安装、数据已落本机。",
+    }
+
+
 def probe(exe_override: str | None = None, *, online: bool = False,
           fetcher=None) -> dict:
     """返回统一探测结果。判定口径：只有主目录可用 exe 才算「已安装」。
@@ -232,6 +243,8 @@ def probe(exe_override: str | None = None, *, online: bool = False,
         "app_data": str(data_dir()),
         "checked_at": _now_iso(),
     }
+    if verdict in ("missing_primary", "no_program"):
+        snap["offline_fallback"] = _offline_fallback_hint()
 
     # 在线版本比对：失败不影响本机探测结论，只记原因（离线仍可用技能）。
     snap.update({
@@ -516,6 +529,8 @@ def _result(st: dict, code: int, extra: dict | None = None) -> dict:
     out = dict(st)
     if extra:
         out.update(extra)
+    if code != 0 and st.get("verdict") in ("missing_primary", "no_program"):
+        out.setdefault("offline_fallback", _offline_fallback_hint())
     return {"exit": code, "data": out}
 
 

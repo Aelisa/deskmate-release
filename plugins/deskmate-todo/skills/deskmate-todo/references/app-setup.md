@@ -13,10 +13,10 @@
 | 权限 | 每次写入前取得用户确认；数据写入 `%APPDATA%\DeskMate`，与程序目录分离 |
 | 执行位置 | 必须在本机客户端运行（免费技能）；云端执行无法调用本机程序与 CLI，此类部署不要设为付费资产 |
 | 网络 | 仅"发现程序缺失、或版本落后需要技能兜底"时联网；其余全程离线 |
-| 版本门槛 | `min_app_version: 2.0.9`（`--mail-api` / `--stock-api` / `--bookmark-api` 需要程序 ≥2.0.9；更老版本只能做待办导入与升级检查） |
+| 版本门槛 | `min_app_version: 2.1.1`（`--mail-api` / `--stock-api` / `--bookmark-api` 需要程序 ≥2.0.9，`--desk-api` 需要程序 ≥2.1.1；更老版本只能做待办导入与升级检查） |
 | 降级写入 | 程序缺失且恢复/安装失败时，待办/便签/日程仍可用 `scripts/offline_import.py` 直接写本机 `data.db`，**不要让任务无产出中止**（见下「安装失败降级路径」） |
 | 自更新分界 | 程序 ≥1.1.28 时只触发 `--check-update`；低于它才由技能下载安装（旧版 updater 下载有 bug） |
-| 本地 API | 邮件走 `<exe> --mail-api <请求.json>`，行情走 `<exe> --stock-api <请求.json>`；都不开窗口，结果写报告文件 |
+| 本地 API | 邮件走 `<exe> --mail-api <请求.json>`，行情走 `<exe> --stock-api <请求.json>`，书签走 `--bookmark-api`，桌面整理走 `--desk-api`；都不开窗口，结果写报告文件 |
 
 ## 启动器子命令
 

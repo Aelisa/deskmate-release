@@ -41,7 +41,7 @@
 | `items[].pinned` | 否 | `true` = 置顶，压过到期日排序 |
 | `items[].target` | 否 | 这一条进哪个清单，覆盖外层 `target` |
 | `items[].remind_at` | 否 | `YYYY-MM-DD HH:MM` 提醒时间 |
-| `items[].ref` | 否 | 外部稳定标识 `<ns>:<key>`（≤120 字符）；同一 ref 已存在即跳过，与 `--keep-duplicates` 无关 |
+| `items[].ref` | 否 | 外部稳定标识 `<ns>:<key>`（≤120 字符）；待办与便签都支持；同一 ref 已存在即跳过，与 `--keep-duplicates` 无关 |
 | `events[]` | 否 | 日程数组，**不归属清单** |
 | `events[].title` | **是** | 日程标题 |
 | `events[].date` | **是** | 起始日 `YYYY-MM-DD`（缺日期的日程会被丢弃）；跨天日程时为第一天 |
@@ -65,7 +65,7 @@
 | `--text "<内容>"` | 直接导入一两句话 |
 
 `--kind event` 时 `--list` 会被忽略（日程是全局的），报告里 `list` 为「（日程，无清单）」。
-**读快照（`--export`）、按 ref 改/删待办（`--update-ref` / `--delete-ref`）、插图（`--attach-image`）、其他命令、退出码与回执格式** → 见 `cli-actions.md`。
+**读快照（`--export`）、按 ref 改/删待办/便签/日程（`--update-ref` / `--delete-ref`）、撤销导入（`--undo-import`）、插图（`--attach-image`）、其他命令、退出码与回执格式** → 见 `cli-actions.md`。
 
 ## 结果校验
 

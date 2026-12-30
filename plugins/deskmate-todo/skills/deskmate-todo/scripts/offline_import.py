@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS notes (
     sort       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT    NOT NULL DEFAULT '',
     updated_at TEXT    NOT NULL DEFAULT '',
+    source_ref TEXT    NOT NULL DEFAULT '',
     sync_id    TEXT    NOT NULL DEFAULT '',
     sync_at    TEXT    NOT NULL DEFAULT ''
 );
@@ -139,7 +140,9 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     source     TEXT    NOT NULL DEFAULT '',
     sort       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT    NOT NULL DEFAULT '',
-    updated_at TEXT    NOT NULL DEFAULT ''
+    updated_at TEXT    NOT NULL DEFAULT '',
+    sync_id    TEXT    NOT NULL DEFAULT '',
+    sync_at    TEXT    NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookmarks_cat ON bookmarks(category, sort, id);
@@ -217,6 +220,8 @@ EXTRA_INDEXES = (
     "ON todos(source_ref) WHERE source_ref<>''",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_events_ref "
     "ON events(source_ref) WHERE source_ref<>''",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_notes_ref "
+    "ON notes(source_ref) WHERE source_ref<>''",
 )
 
 REF_RE = re.compile(r"^[a-z0-9][a-z0-9-]*:[^\s:]+$")
@@ -404,15 +409,15 @@ class OfflineDB:
         return int(cur.lastrowid)
 
     def add_note(self, content: str, list_id: int, color: str = "",
-                 detail: str = "") -> int:
+                 detail: str = "", source_ref: str = "") -> int:
         row = self._row("SELECT COALESCE(MAX(sort), -1) AS m FROM notes WHERE list_id=?",
                         (list_id,))
         ts = now_str()
         cur = self.conn.execute(
             "INSERT INTO notes(list_id, content, detail, color, sort, created_at,"
-            " updated_at, sync_id, sync_at) VALUES(?,?,?,?,?,?,?,?,?)",
+            " updated_at, source_ref, sync_id, sync_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
             (list_id, content, detail, color, int(row["m"]) + 1, ts, ts,
-             self._new_sync_id(), sync_now()),
+             str(source_ref or ""), self._new_sync_id(), sync_now()),
         )
         return int(cur.lastrowid)
 
@@ -457,30 +462,26 @@ class OfflineDB:
                 "SELECT content FROM notes WHERE list_id=?", (list_id,))}
         added = skipped = 0
         batch_refs: set[str] = set()
+        ref_table = "notes" if kind == "note" else "todos"
         for it in items:
             if not isinstance(it, dict):
                 continue
             content = flat(it.get("content", ""))
             if not content:
                 continue
-            ref = ""
-            if kind != "note":
-                ref, _ = normalize_ref(it.get("ref"))
-                if ref:
-                    if ref in batch_refs or self._row(
-                            "SELECT id FROM todos WHERE source_ref=?", (ref,)):
-                        skipped += 1
-                        continue
-                    batch_refs.add(ref)
-                elif dedupe and content in seen:
+            ref, _ = normalize_ref(it.get("ref"))
+            if ref:
+                if ref in batch_refs or self._row(
+                        f"SELECT id FROM {ref_table} WHERE source_ref=?", (ref,)):
                     skipped += 1
                     continue
+                batch_refs.add(ref)
             elif dedupe and content in seen:
                 skipped += 1
                 continue
             detail = str(it.get("detail") or it.get("desc") or "").strip()
             if kind == "note":
-                self.add_note(content, list_id, detail=detail)
+                self.add_note(content, list_id, detail=detail, source_ref=ref)
             else:
                 start = str(it.get("start") or it.get("start_date") or "")
                 due = str(it.get("due") or it.get("due_date") or "")

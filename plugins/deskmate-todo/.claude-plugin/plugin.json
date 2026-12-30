@@ -1,6 +1,6 @@
 {
   "name": "deskmate-todo",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Turn notes, task lists and tables into todos, notes and events in DeskMate (if the app is missing and installation fails, writing still succeeds by storing directly in the local data file); also query local mail for low-risk actions (mark read, star, convert to todo/event), read the stock watchlist quotes and K-lines through DeskMate's local APIs, organize Chrome exported bookmarks by rules or an AI plan and export importable HTML, manage desktop fences (create fences, sorting rules, move item assignments, snapshots and config export/import; never moves real files); check the app version and bootstrap or upgrade from a checksum-verified installer only when missing or outdated.",
   "author": {
     "name": "帝一"
